@@ -339,7 +339,7 @@ struct SecondaryActionButtonStyle: ButtonStyle {
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.system(.subheadline.weight(.semibold), design: .rounded))
+            .font(.system(size: 15, weight: .semibold, design: .rounded))
             .padding(.horizontal, 16)
             .padding(.vertical, 11)
             .frame(minHeight: 44)

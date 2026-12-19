@@ -130,7 +130,7 @@ struct OfficialView: View {
                 }
             }
             .buttonStyle(SecondaryActionButtonStyle())
-            .disabled(syncing || asBoolFromSourcesRunning)
+            .disabled(syncing || sourcesRunning)
         }
     }
 
@@ -776,8 +776,8 @@ struct OfficialDetailSheet: View {
             detail = asJSON(value)
         } catch let apiError as APIError {
             error = apiError.message
-        } catch {
-            error = errorMessage(error)
+        } catch let err {
+            error = errorMessage(err)
         }
         loading = false
     }

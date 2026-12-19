@@ -97,8 +97,8 @@ struct ResumeView: View {
             error = nil
         } catch let apiError as APIError {
             error = apiError.message
-        } catch {
-            error = errorMessage(error)
+        } catch let err {
+            error = errorMessage(err)
         }
         loading = false
     }
@@ -113,8 +113,8 @@ struct ResumeView: View {
             error = nil
         } catch let apiError as APIError {
             error = apiError.message
-        } catch {
-            error = errorMessage(error)
+        } catch let err {
+            error = errorMessage(err)
         }
     }
 
@@ -135,8 +135,8 @@ struct ResumeView: View {
             model.share(data: data, filename: "resume.\(format)")
         } catch let apiError as APIError {
             error = apiError.message
-        } catch {
-            error = errorMessage(error)
+        } catch let err {
+            error = errorMessage(err)
         }
     }
 
@@ -364,7 +364,7 @@ private struct ResumeEditorSheet: View {
                         HStack(spacing: 8) {
                             TextField("段落标题", text: $section.heading)
                             Button(role: .destructive) {
-                                let id = section.wrappedValue.id
+                                let id = section.id
                                 sections.removeAll { $0.id == id }
                             } label: {
                                 Image(systemName: "trash")

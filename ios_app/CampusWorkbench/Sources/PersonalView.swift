@@ -93,8 +93,8 @@ struct PersonalView: View {
             error = nil
         } catch let apiError as APIError {
             error = apiError.message
-        } catch {
-            error = errorMessage(error)
+        } catch let err {
+            error = errorMessage(err)
         }
         loading = false
     }
@@ -884,7 +884,7 @@ private struct AcademicEditorSheet: View {
                         HStack(alignment: .top, spacing: 8) {
                             courseRow(course: $course)
                             Button(role: .destructive) {
-                                let id = course.wrappedValue.id
+                                let id = course.id
                                 courses.removeAll { $0.id == id }
                             } label: {
                                 Image(systemName: "trash")

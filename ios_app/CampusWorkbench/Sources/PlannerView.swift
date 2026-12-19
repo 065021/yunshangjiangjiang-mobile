@@ -101,8 +101,8 @@ struct PlannerView: View {
             error = nil
         } catch let apiError as APIError {
             error = apiError.message
-        } catch {
-            error = errorMessage(error)
+        } catch let err {
+            error = errorMessage(err)
         }
         loading = false
     }
@@ -137,8 +137,8 @@ struct PlannerView: View {
             model.share(data: Data(content.utf8), filename: filename)
         } catch let apiError as APIError {
             error = apiError.message
-        } catch {
-            error = errorMessage(error)
+        } catch let err {
+            error = errorMessage(err)
         }
     }
 
@@ -151,8 +151,8 @@ struct PlannerView: View {
             await load()
         } catch let apiError as APIError {
             error = apiError.message
-        } catch {
-            error = errorMessage(error)
+        } catch let err {
+            error = errorMessage(err)
         }
     }
 
@@ -174,8 +174,8 @@ struct PlannerView: View {
             draft = EventDraft(event: event)
         } catch let apiError as APIError {
             error = apiError.message
-        } catch {
-            error = errorMessage(error)
+        } catch let err {
+            error = errorMessage(err)
         }
     }
 
@@ -442,8 +442,8 @@ struct PlannerView: View {
             await load()
         } catch let apiError as APIError {
             error = apiError.message
-        } catch {
-            error = errorMessage(error)
+        } catch let err {
+            error = errorMessage(err)
         }
     }
 

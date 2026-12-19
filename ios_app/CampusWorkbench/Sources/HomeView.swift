@@ -66,8 +66,8 @@ struct HomeView: View {
             error = nil
         } catch let apiError as APIError {
             error = apiError.message
-        } catch {
-            error = errorMessage(error)
+        } catch let err {
+            error = errorMessage(err)
         }
         loading = false
     }
