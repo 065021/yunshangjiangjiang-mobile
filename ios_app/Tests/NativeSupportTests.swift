@@ -28,7 +28,7 @@ final class NativeSupportTests: XCTestCase {
         XCTAssertEqual(CampusDate.dayKey(try XCTUnwrap(days.last)), "2026-12-31")
         // 2026-12-01 is a Tuesday, so Monday-first grid has exactly one leading blank.
         XCTAssertEqual(grid.prefix(2).compactMap { $0 }.count, 1)
-        XCTAssertTrue(grid.first == nil)
+        XCTAssertNil(grid[0])
     }
 
     func testAllDayEventUsesExclusiveEndDate() {
