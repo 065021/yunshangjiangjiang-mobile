@@ -1,0 +1,5 @@
+CampusWorkbench.xcodeproj/
+build/
+DerivedData/
+*.xcarchive
+*.ipa

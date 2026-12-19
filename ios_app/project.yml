@@ -1,0 +1,43 @@
+name: CampusWorkbench
+options:
+  bundleIdPrefix: com.yunshangjiangjiang
+  deploymentTarget:
+    iOS: '16.0'
+  createIntermediateGroups: true
+targets:
+  CampusWorkbench:
+    type: application
+    platform: iOS
+    sources:
+      - CampusWorkbench/Sources
+      - CampusWorkbench/Assets.xcassets
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.yunshangjiangjiang.workbench
+        INFOPLIST_FILE: CampusWorkbench/Info.plist
+        GENERATE_INFOPLIST_FILE: 'NO'
+        SWIFT_VERSION: '5.0'
+        MARKETING_VERSION: '2.0.0'
+        CURRENT_PROJECT_VERSION: '1'
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        TARGETED_DEVICE_FAMILY: '1,2'
+        CODE_SIGN_STYLE: Automatic
+  CampusWorkbenchTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [Tests]
+    dependencies:
+      - target: CampusWorkbench
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.yunshangjiangjiang.workbench.tests
+        GENERATE_INFOPLIST_FILE: 'YES'
+        SWIFT_VERSION: '5.0'
+schemes:
+  CampusWorkbench:
+    build:
+      targets:
+        CampusWorkbench: all
+    test:
+      targets:
+        - CampusWorkbenchTests

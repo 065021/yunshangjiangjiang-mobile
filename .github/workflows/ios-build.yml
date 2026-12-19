@@ -1,0 +1,124 @@
+name: Build iOS IPA (unsigned)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+    paths:
+      - 'ios_app/**'
+      - '.github/workflows/ios-build.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build iPad / iPhone app (unsigned)
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Show Xcode & SDK versions
+        run: |
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-version
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        working-directory: ios_app
+        run: |
+          xcodegen generate
+          xcodebuild -list -project CampusWorkbench.xcodeproj
+          xcodebuild -project CampusWorkbench.xcodeproj -scheme CampusWorkbench -showBuildSettings | grep -E ' (TARGETED_DEVICE_FAMILY|IPHONEOS_DEPLOYMENT_TARGET|PRODUCT_BUNDLE_IDENTIFIER|PRODUCT_NAME) = '
+
+      - name: Build unsigned Release app for iPhone / iPad
+        working-directory: ios_app
+        run: |
+          set -euo pipefail
+          xcodebuild \
+            -project CampusWorkbench.xcodeproj \
+            -scheme CampusWorkbench \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            DEVELOPMENT_TEAM="" \
+            build
+
+      - name: Verify app bundle
+        working-directory: ios_app
+        run: |
+          set -euo pipefail
+          APP="build/Build/Products/Release-iphoneos/CampusWorkbench.app"
+          test -d "$APP"
+          test -x "$APP/CampusWorkbench"
+          plutil -p "$APP/Info.plist"
+          test "$(plutil -extract CFBundleIdentifier raw "$APP/Info.plist")" = "com.yunshangjiangjiang.workbench"
+          test "$(plutil -extract CFBundleDisplayName raw "$APP/Info.plist")" = "云上江江"
+          plutil -extract UIDeviceFamily json -o - "$APP/Info.plist"
+
+      - name: Package unsigned IPA
+        working-directory: ios_app
+        run: |
+          set -euo pipefail
+          APP="build/Build/Products/Release-iphoneos/CampusWorkbench.app"
+          rm -rf build/Payload CampusWorkbench-unsigned.ipa
+          mkdir -p build/Payload
+          cp -R "$APP" build/Payload/
+          ( cd build && zip -qry ../CampusWorkbench-unsigned.ipa Payload )
+          unzip -l CampusWorkbench-unsigned.ipa > build/ipa-list.txt
+          head -40 build/ipa-list.txt
+          grep -q 'Payload/CampusWorkbench.app/Info.plist' build/ipa-list.txt
+          ls -lh CampusWorkbench-unsigned.ipa
+
+      - name: Upload unsigned IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: yunshangjiangjiang-ios-ipa
+          path: ios_app/CampusWorkbench-unsigned.ipa
+          if-no-files-found: error
+          retention-days: 30
+
+  test:
+    name: Unit tests (iOS Simulator)
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        working-directory: ios_app
+        run: xcodegen generate
+
+      - name: Run ServerAddressTests on iOS Simulator
+        working-directory: ios_app
+        run: |
+          set -euo pipefail
+          UDID="$(xcrun simctl list devices available | grep -E '^[[:space:]]+(iPad|iPhone)' | head -n 1 | grep -oE '[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}' || true)"
+          if [ -z "$UDID" ]; then
+            xcrun simctl list devices available
+            echo "No available iPhone/iPad simulator found" >&2
+            exit 1
+          fi
+          echo "Using simulator $UDID"
+          xcodebuild test \
+            -project CampusWorkbench.xcodeproj \
+            -scheme CampusWorkbench \
+            -destination "platform=iOS Simulator,id=$UDID" \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO
